@@ -1,0 +1,22 @@
+# Virtual environments
+myenv/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables and secrets
+.env
+
+# Generated and uploaded files
+*.pdf
+uploads/
+outputs/
+temp/
+
+# IDE settings
+.vscode/
+.idea/
