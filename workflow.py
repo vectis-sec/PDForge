@@ -35,7 +35,7 @@ def get_page_range(reader):
                             start, total_pages)
     return start - 1, end
 
-def get_page_selection(reader):
+def get_page_selection(reader, parameter = False):
     '''Allows users to select arbitrary pages and page ranges simultane
 ously'''
     total_pages = len(reader.pages)
@@ -45,6 +45,7 @@ ously'''
         selection = input(f"Select pages from 1 to {total_pages} "
                           "(e.g. 1,2,3-7,8,10): ")
         selected_pages = []
+        collective = []
         try:
             parts = selection.split(",")
             for part in parts:
@@ -56,15 +57,27 @@ ously'''
                     if not 1 <= start <= end <= total_pages:
                         raise ValueError("Invalid page range")
                     for page in range(start, end + 1):
-                        selected_pages.append(page - 1)
+                        if parameter:
+                            collective.append(page - 1)
+                        else:
+                            selected_pages.append(page - 1)
 
+                    if collective:
+                        selected_pages.append(collective)
+                        collective = []
                 else:
                     page = int(part)
                     if not 1 <= page <= total_pages:
                         raise ValueError("Invalid page number")
-                    selected_pages.append(page - 1)
-
-            return list(dict.fromkeys(selected_pages))
+                    if parameter:
+                        selected_pages.append([page - 1])
+                    else:
+                        selected_pages.append(page - 1)
+                
+            if not parameter:
+                return list(dict.fromkeys(selected_pages))
+            else:
+                return selected_pages
         except ValueError as e:
             print(f"Invalid selection: {e}")
 
@@ -386,17 +399,194 @@ def merge_pdfs():
 
             writer.close()
 
-def split_pdf():
-    pass
+def split_pdf(reader):
+    print("1. Split into individual pages\n2. Split at a specific position\n3. Split every N pages\n4. Split according to custom pages\n")
+    choice = get_valid_integer("Enter choice: ", 1, 4)
+    if len(reader.pages) == 0:
+        raise ValueError("PDF contains no pages")
+    writer = pypdf.PdfWriter()
+    if choice == 1:
+        for i in range(len(reader.pages)):
+            writer.add_page(reader.pages[i])
+            save_pdf_writer(writer)
+            writer.close()
+            writer = pypdf.PdfWriter()
+        writer.close()
 
-def rotate_pdf():
-    pass
+    elif choice == 2:
+        posi = get_page_number(reader)
+        for i in range(0, posi+1):
+            writer.add_page(reader.pages[i])
+        save_pdf_writer(writer)
+        writer.close()
+        writer = pypdf.PdfWriter()
+        if not (posi == len(reader.pages)-1):
+            for i in range(posi+1, len(reader.pages)):
+                writer.add_page(reader.pages[i])
+            save_pdf_writer(writer)
+            writer.close()
 
-def extract_pages():
-    pass
+    elif choice == 3:
+        n = get_valid_integer("Enter the value of N: ", 1, len(reader.pages))
+        remaining = len(reader.pages)
+        start = 0
+        end = n
+        while end<=len(reader.pages):
+            for i in range(start, end):
+                writer.add_page(reader.pages[i])
+            save_pdf_writer(writer)
+            writer.close()
+            writer = pypdf.PdfWriter()
+            start += n
+            end += n
+            remaining -= n
+        if remaining != 0:
+            end = start + remaining
+            for i in range(start, end):
+                writer.add_page(reader.pages[i])
+            save_pdf_writer(writer)
+        writer.close()
+
+    elif choice == 4:
+        selected_pages = get_page_selection(reader, parameter = True)
+        for pages in selected_pages:
+            for page in pages:
+                writer.add_page(reader.pages[page])
+            save_pdf_writer(writer)
+            writer.close()
+            writer = pypdf.PdfWriter()
+        if writer != None:
+            writer.close()
+
+                
+def rotate_pdf(reader):
+    writer = pypdf.PdfWriter(clone_from = reader)
+    try:
+        print("1. Rotate selected pages individually\n2. Rotate entire pdf\n")
+        choice = get_valid_integer("Enter the choice: ", 1, 2)
+        if choice == 1:
+            selected_pages = get_page_selection(reader)
+            for page in selected_pages:
+                original_rotation = writer.pages[page].rotation
+                print(f"Currently modifying page {page + 1}")
+                while True:
+                    print(f"Current rotation: {writer.pages[page].rotation % 360} degrees")
+                    choice = get_valid_integer("1. Back to original\n2. Clockwise\n3. Upside down\n4. Anticlockwise\n5. exit", 1, 5)
+                    if choice == 1:
+                        writer.pages[page].rotation = original_rotation
+                    elif choice == 2:
+                        writer.pages[page].rotate(90)
+                    elif choice == 3:
+                        writer.pages[page].rotate(180)
+                    elif choice == 4:
+                        writer.pages[page].rotate(270)
+                    elif choice == 5:
+                        break
+                        
+        elif choice == 2:
+            angle = 0
+            while True:
+                choice = get_valid_integer("1. Back to original\n2. Clockwise\n3. Upside down\n4. Anticlockwise\n5. exit", 1, 5)
+                angle %= 360
+                print(f"Current rotation angle: {angle} degrees")
+                if choice == 1:
+                    angle = 0
+                elif choice == 2:
+                    angle += 90
+                elif choice == 3:
+                    angle += 180
+                elif choice == 4:
+                    angle += 270
+                elif choice == 5:
+                    break
+            for page in writer.pages:
+                #original_copy = page
+                page.rotate(angle)
+
+        save_pdf_writer(writer)
+    except Exception as e:
+        print(e)
+    finally:
+        writer.close()
+        
+def extract_pages(reader):
+    writer = pypdf.PdfWriter()
+    print("1. Extract a single page\n2. Extract a continuous range\n3. Extract custom pages\n4. Extract odd pages\n5. Extract even pages")
+    choice = get_valid_integer("Enter choice: ", 1, 5)
+    if choice == 1:
+        posi = get_page_number(reader)
+        writer.add_page(reader.pages[posi])
+    elif choice == 2:
+        start, end = get_page_range(reader)
+        for i in range(start, end):
+            writer.add_page(reader.pages[i])
+    elif choice == 3:
+        pages = get_page_selection(reader)
+        for i in pages:
+            writer.add_page(reader.pages[i])
+    elif choice == 4:
+        for i in range(len(reader.pages)):
+            if (i + 1) % 2 == 0:
+                continue
+            writer.add_page(reader.pages[i])
+    elif choice ==5:
+        for i in range(len(reader.pages)):
+            if (i + 1) % 2 != 0:
+                continue
+            writer.add_page(reader.pages[i])
+    if len(writer.pages) == 0:
+        raise ValueError("No pages match your selection")
+    return writer
+    
 
 def count_pages(reader):
     return len(reader.pages)
 
+def cli_menu():
+    while True:
+        print("================================\n\t\t\tPDForge\n================================\n")
+        print("1. Merge PDFs\n2. Split PDF\n3. Extract Pages\n4. Rotate PDF\n5. Protect PDF\n6. Remove Password\n7. Change Password\n8. Exit\n")
+        print("================================\n")
+        print("Enter your choice: ")
+
+        choice = get_valid_integer("Enter your choice: ", 1, 8)
+        try:
+            if(choice == 1):
+                merge_pdfs()
+            elif (choice == 2):
+                reader = get_unlocked_pdf()
+                try:
+                    split_pdf(reader)
+                finally:
+                    reader.close()
+            elif (choice == 3):
+                reader = get_unlocked_pdf()
+                writer = None
+                try:
+                    writer = extract_pages(reader)
+                    save_pdf_writer(writer)
+                finally:
+                    if writer is not None:
+                        writer.close()
+                    reader.close()
+            elif (choice == 4):
+                reader = get_unlocked_pdf()
+                try:
+                    rotate_pdf(reader)
+                finally:
+                    reader.close()
+            elif (choice == 5):
+                password_protect_pdf()
+            elif (choice == 6):
+                remove_password_pdf()
+            elif (choice == 7):
+                change_pdf_password()
+            else:
+                print("Now exiting")
+                return
+        except Exception as e:
+            print(f"Operation failed: {e}")
+        
+
 if __name__ == "__main__":
-    merge_pdfs()
+    cli_menu()
