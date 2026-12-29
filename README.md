@@ -1,62 +1,220 @@
-## Development Update — 24 December 2026
+# PDForge
 
-### Implemented Features
+PDForge is a modular PDF processing application built with Python,
+designed to provide document manipulation, security and conversion
+tools through a reusable processing engine and a web interface.
 
-#### PDF Merging
-- Merge two PDF documents.
+## Project Status
+
+Under active development.
+
+Last updated: 29 December 2026
+
+## Implemented Features
+
+### PDF Merging
+- Merge multiple PDF documents.
 - Insert a PDF at a specified position.
-- Merge multiple PDFs (2–30 files).
-- Customise merging order.
-- Preview and confirm merging order.
-- Handle password-protected input documents.
-- Prevent accidental output file overwriting.
+- Preserve user-defined document ordering.
 
-#### PDF Security
-- AES-256 PDF encryption.
-- Password removal using the existing password.
+### PDF Splitting
+- Split into individual pages.
+- Split at a specified position.
+- Split every N pages.
+- Split according to custom page groups.
+
+### Page Extraction
+- Extract individual pages.
+- Extract continuous page ranges.
+- Extract arbitrary page selections.
+- Extract odd and even pages.
+- Preserve custom extraction order.
+
+### PDF Rotation
+- Rotate selected pages.
+- Rotate entire documents.
+- Support rotation in multiples of 90 degrees.
+
+### PDF Security
+- AES-256 encryption.
+- Password removal using an unlocked document.
 - Password modification.
-- Hidden password input in supported terminals.
-- Password confirmation and validation.
-- Temporary file replacement.
-- Password and page-count verification before replacement.
+- Password validation.
 
-#### Reusable Utilities
-- PDF validation and unlocking.
-- Integer input validation.
-- Single-page selection.
-- Continuous page-range selection.
-- Custom page selection (e.g. 1,3,5-8).
-- Output directory validation.
-- User confirmation.
-- Temporary file cleanup.
+### Engine Utilities
+- Page counting.
+- Page index validation.
+- Encrypted document handling.
+- In-memory PDF serialization using BytesIO.
 
-### Current Status
+### CLI Utilities
+- Interactive input validation.
+- Custom page selection and range parsing.
+- Hidden password input.
+- Temporary file management.
+- Output file overwrite prevention.
+- Document verification before replacement.
 
-The project is currently under active development.
+## Architecture
 
-The command-line entry point currently runs the PDF merger.
-Password management is available through Python functions.
+PDForge separates PDF processing logic from user interaction
+to support both command-line and web-based interfaces.
 
-Password operations replace the original document after
-confirmation. Merged output is currently unencrypted.
+```text
+PDForge/
+├── backend/
+│   └── main.py
+├── engine/
+│   ├── __init__.py
+│   ├── merge.py
+│   ├── split.py
+│   ├── extract.py
+│   ├── rotate.py
+│   ├── security.py
+│   └── utils.py
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── tests/
+├── workflow.py
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
 
-### Upcoming Features
+## Technology Stack
 
-- [ ] Interactive command-line menu
-- [ ] PDF splitting
-- [ ] Page extraction
-- [ ] Page rotation
+| Component | Technology |
+|-----------|------------|
+| Programming Language | Python |
+| PDF Processing | pypdf |
+| Encryption | cryptography |
+| Backend | FastAPI |
+| ASGI Server | Uvicorn |
+| File Handling | BytesIO, tempfile |
+| Frontend (planned) | HTML, CSS, JavaScript |
+| Testing (planned) | pytest |
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/vectis-sec/PDForge.git
+cd PDForge
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv myenv
+```
+
+Activate the virtual environment on Windows:
+
+```cmd
+myenv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run the CLI prototype:
+
+```bash
+python workflow.py
+```
+
+Run the development API server:
+
+```bash
+python -m uvicorn backend.main:app --reload
+```
+
+Access the interactive API documentation:
+
+http://127.0.0.1:8000/docs
+
+## Development Roadmap
+
+### Phase 1 — CLI Prototype
+
+- [x] PDF merging
+- [x] PDF splitting logic
+- [x] Page extraction logic
+- [x] PDF rotation logic
+- [x] Password management
+- [x] Reusable input utilities
+
+### Phase 2 — Modular PDF Engine
+
+- [x] Separate processing logic from user interaction
+- [x] Merge module
+- [x] Split module
+- [x] Extraction module
+- [x] Rotation module
+- [x] Security module
+- [x] Utility module
+- [x] In-memory PDF serialization
+- [ ] Automated unit testing
+- [ ] Integration testing
+- [ ] Performance benchmarking
+
+### Phase 3 — Backend Development
+
+- [x] FastAPI initialization
+- [ ] File upload handling
+- [ ] PDF download responses
+- [ ] PDF processing endpoints
+- [ ] Centralized exception handling
+- [ ] File size and resource limits
+- [ ] API testing
+
+### Phase 4 — Frontend Development
+
+- [ ] Responsive user interface
+- [ ] Drag-and-drop file uploads
+- [ ] PDF previews
+- [ ] Interactive page selection
+- [ ] Document reordering
+- [ ] Backend integration
+- [ ] File downloads
+
+### Phase 5 — Additional Features
+
 - [ ] Page deletion
 - [ ] Page rearrangement
-- [ ] Automated testing
 - [ ] PDF compression
-- [ ] Document conversion
+- [ ] PDF watermarking
+- [ ] PDF metadata editing
+- [ ] Image to PDF conversion
+- [ ] PDF to image conversion
+- [ ] Document to PDF conversion
 
-### Technology Stack
+### Phase 6 — Production
 
-- Python
-- pypdf
-- cryptography
-- os
-- tempfile
-- getpass
+- [ ] User authentication
+- [ ] Database integration
+- [ ] Rate limiting
+- [ ] Security and privacy review
+- [ ] Deployment
+- [ ] Subscription management
+
+## Current Limitations
+
+- PDF processing API endpoints are under development.
+- The frontend is not yet functional.
+- Comprehensive automated testing is pending.
+- Large-document performance has not been benchmarked.
+- CLI password operations may replace original documents.
+- Generated PDFs are unencrypted unless explicitly encrypted.
+
+## Author
+
+Bedabrata Taraphdar
+
+GitHub: https://github.com/vectis-sec
